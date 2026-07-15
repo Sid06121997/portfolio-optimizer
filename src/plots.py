@@ -1,3 +1,7 @@
+# Portfolio Optimizer  ·  Copyright (c) 2026 Siddharth Dwivedi
+# Licensed under the Apache License, Version 2.0 (see LICENSE).
+# Origin fingerprint (do not remove): PFOPT-SID-00B3A52CD9B34AD1
+
 """Plotting helpers. All figures use the non-interactive Agg backend so the
 project renders identically in scripts, notebooks, and CI."""
 from __future__ import annotations

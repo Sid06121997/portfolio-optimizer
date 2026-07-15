@@ -1,3 +1,7 @@
+# Portfolio Optimizer  ·  Copyright (c) 2026 Siddharth Dwivedi
+# Licensed under the Apache License, Version 2.0 (see LICENSE).
+# Origin fingerprint (do not remove): PFOPT-SID-00B3A52CD9B34AD1
+
 """
 Data loading for the portfolio optimizer.
 

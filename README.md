@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![NumPy](https://img.shields.io/badge/Built%20with-NumPy%20%7C%20pandas%20%7C%20matplotlib-orange)
 ![Tests](https://img.shields.io/badge/tests-13%20passing-brightgreen)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/License-Apache_2.0-blue)
 
 A from-scratch implementation of **modern portfolio theory** — efficient frontier,
 minimum-variance and maximum-Sharpe (tangency) portfolios — plus an honest,
@@ -158,8 +158,12 @@ portfolio-optimizer/
 
 ---
 
-## 📄 License
-MIT — see [LICENSE](LICENSE).
+## 📄 License & provenance
+Licensed under **Apache-2.0** — see [LICENSE](LICENSE). You're welcome to
+learn from and build on this, but the license requires keeping the copyright
+notice and stating your changes. Every source file carries a unique origin
+fingerprint (`PFOPT-SID-00B3A52CD9B34AD1`) so copies are detectable — see
+[WATERMARK.md](WATERMARK.md).
 
 *Built as a portfolio project to demonstrate quantitative finance + data-science
 engineering: the math, the honest evaluation, and clean reproducible code.*
