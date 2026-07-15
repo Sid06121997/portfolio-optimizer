@@ -1,0 +1,10 @@
+# Core (required to run everything, including the offline synthetic demo)
+numpy>=1.23
+pandas>=1.5
+matplotlib>=3.6
+
+# Optional: live market data via `--source yfinance`
+yfinance>=0.2.40
+
+# Dev / tests
+pytest>=7.0

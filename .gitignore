@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+
+# Locally-regenerated live data cache (keep the synthetic sample committed)
+data/prices_yfinance.csv
+
+# Local push helpers (not part of the project)
+/push_to_github.sh
+/push_to_github.bat
+
+# Scratch/temp files at repo root (leading underscore or *_tmp), root-anchored
+# so they do NOT match package files like src/__init__.py
+/_*.py
+/*_tmp.py
+/run.log

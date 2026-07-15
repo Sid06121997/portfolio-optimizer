@@ -1,0 +1,2 @@
+date,data_source,exp_return,exp_vol,exp_sharpe,top_holding,n_holdings
+2026-07-15,synthetic (offline fallback),0.0456,0.0771,0.5921,EFA (27.3%),6
