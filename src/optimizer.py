@@ -184,6 +184,78 @@ def _max_sharpe_long_only(mean: np.ndarray, cov: np.ndarray, rf: float,
     return best_w
 
 
+def _max_sharpe_long_only_turnover_penalized(
+    mean: np.ndarray, cov: np.ndarray, rf: float, w_prev: np.ndarray,
+    lam: float, iters: int = 1500, lr: float = 0.05,
+) -> np.ndarray:
+    """Maximise ``Sharpe(w) - lam * ||w - w_prev||_1`` over the simplex.
+
+    Same projected-gradient-ascent machinery as ``_max_sharpe_long_only``, with
+    an added L1 penalty on the change in weights relative to the currently
+    held portfolio ``w_prev``. The penalty makes the optimiser trade off
+    in-sample Sharpe against turnover directly, rather than chasing every
+    period's noisy re-estimate to a brand-new corner of the simplex -- the
+    root cause of the aggressive turnover of the un-penalised strategy (see
+    ``costs.py``). ``lam=0`` recovers the un-penalised optimum exactly.
+
+    Candidate starting points are deliberately **deterministic** (``w_prev``,
+    the un-penalised optimum, and equal-weight) rather than random restarts.
+    An early version used several random-Dirichlet restarts, like the plain
+    max-Sharpe solver does; near the L1 kink the penalised objective has
+    multiple comparably-good local optima (roughly: "stay put" vs. "trade to
+    the new target"), and which restart happened to win the tie-break was
+    sensitive to floating-point noise at the 1e-14 level -- amplified over a
+    multi-period backtest into Sharpe-ratio swings of >50%. Deterministic
+    starts fix the ambiguous tie-break to "whichever of these two sensible
+    candidates is actually better," which is reproducible.
+    """
+    n = len(cov)
+    excess = mean - rf
+    scale = np.trace(cov) / n + 1e-12
+    step = lr / scale
+
+    def objective(w):
+        return sharpe_ratio(w, mean, cov, rf) - lam * np.abs(w - w_prev).sum()
+
+    def ascent_dir(w):
+        cw = cov @ w
+        vol = np.sqrt(w @ cw) + 1e-12
+        num = excess @ w
+        sharpe_grad = excess / vol - num * cw / vol ** 3
+        # subgradient of -lam*||w - w_prev||_1 w.r.t. w
+        turnover_grad = -lam * np.sign(w - w_prev)
+        return sharpe_grad + turnover_grad
+
+    unpenalized_target = _max_sharpe_long_only(mean, cov, rf)
+    starts = [w_prev.copy(), unpenalized_target.copy(), np.ones(n) / n]
+
+    best_w, best_obj = w_prev.copy(), objective(w_prev)
+    for w0 in starts:
+        w = w0.copy()
+        for _ in range(iters):
+            w_new = project_to_simplex(w + step * ascent_dir(w))
+            if np.abs(w_new - w).sum() < 1e-8:
+                w = w_new
+                break
+            w = w_new
+        obj = objective(w)
+        if obj > best_obj:
+            best_obj, best_w = obj, w
+    return best_w
+
+
+def max_sharpe_turnover_aware_portfolio(
+    mean: pd.Series, cov: pd.DataFrame, w_prev: pd.Series, lam: float,
+    rf: float = 0.0,
+) -> Portfolio:
+    """Long-only max-Sharpe portfolio, penalised for trading away from
+    ``w_prev``. See ``_max_sharpe_long_only_turnover_penalized``."""
+    m, c = mean.values, cov.values
+    wp = w_prev.reindex(mean.index).fillna(0.0).values
+    w = _max_sharpe_long_only_turnover_penalized(m, c, rf, wp, lam)
+    return _wrap("Max-Sharpe (turnover-aware)", w, mean, cov, rf)
+
+
 # --------------------------------------------------------------------------- #
 # Public API
 # --------------------------------------------------------------------------- #

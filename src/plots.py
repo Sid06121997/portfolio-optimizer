@@ -121,6 +121,37 @@ def plot_drawdowns(returns_dict: dict, path: str) -> None:
     plt.close(fig)
 
 
+def plot_cost_sensitivity(sensitivity: pd.DataFrame, path: str) -> None:
+    """Net-of-cost Sharpe ratio vs. assumed transaction cost, per strategy."""
+    fig, ax = plt.subplots(figsize=(8, 5))
+    colors = [ORANGE, GREEN, "#9333ea", RED, BLUE, GREY]
+    for (name, s), c in zip(sensitivity.items(), colors):
+        ax.plot(sensitivity.index, s.values, marker="o", ms=4, lw=1.6,
+               label=name, color=c)
+    ax.set_xlabel("Assumed transaction cost (bps per unit turnover)")
+    ax.set_ylabel("Net-of-cost Sharpe ratio")
+    ax.set_title("Cost sensitivity: high-turnover strategies erode fastest")
+    ax.axhline(0, color="black", lw=0.7, alpha=0.5)
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_turnover(annual_turnover: pd.Series, path: str) -> None:
+    """Bar chart of annualised turnover by strategy."""
+    s = annual_turnover.sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.barh(s.index, s.values * 100, color=BLUE, edgecolor="white")
+    ax.set_xlabel("Annualised turnover (%)")
+    ax.set_title("How much of the portfolio gets traded each year")
+    for i, v in enumerate(s.values):
+        ax.text(v * 100, i, f"  {v * 100:.0f}%", va="center", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def plot_correlation(returns: pd.DataFrame, path: str) -> None:
     corr = returns.corr()
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
